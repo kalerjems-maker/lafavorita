@@ -176,7 +176,8 @@
   .pg h3{margin:0 0 6px;font-size:16px}
   .pgs{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--linea);font-size:14px}
   .pgs small{display:block;color:#6b7a74;font-size:12px}
-  .est{border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+  .pgs>div:first-child{min-width:0}
+  .est{flex:0 0 auto;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
   .est.ok{background:#E3F4EC;color:#14774E}.est.fa{background:#FCE8E6;color:#B3261E}.est.na{background:#eef2ef;color:#6b7a74}
   .pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin-top:6px;background:#FBF5E6;border-radius:10px;font-size:13px}
   .pgl button{border:0;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;color:#B3261E;cursor:pointer}
@@ -519,6 +520,7 @@ function pedirClave(fn, aviso){
       <div class="fila"><span>Jems ya tomó (QR + efectivo)</span><b class="neg" id="liqJems">$0</b></div>
       <div class="ldet" id="liqJDet"></div>
       <div class="fila"><span>Raúl ya sacó de la caja</span><b class="neg" id="liqRaul">$0</b></div>
+      <div id="liqArr"></div>
       <div class="socios">
         <div class="socio" id="cJems"><small id="tJems">JEMS RECIBE</small><div id="socio1">$0</div></div>
         <div class="socio" id="cRaul"><small id="tRaul">RAÚL RECIBE</small><div id="socio2">$0</div></div>
@@ -785,8 +787,11 @@ function pintar(r){
     $(v).textContent = fmt(Math.abs(valor));
     $(c).style.background = mas ? '#9B2C22' : '';
   }
-  tarjeta('cJems', 'tJems', 'socio1', 'JEMS', r.liq.jemsRecibe != null ? r.liq.jemsRecibe : r.liq.socio);
-  tarjeta('cRaul', 'tRaul', 'socio2', 'RAÚL', r.liq.raulRecibe != null ? r.liq.raulRecibe : r.liq.socio);
+  var tJ = r.liq.jemsTotal != null ? r.liq.jemsTotal : r.liq.jemsRecibe, tR = r.liq.raulTotal != null ? r.liq.raulTotal : r.liq.raulRecibe;
+  tarjeta('cJems', 'tJems', 'socio1', 'JEMS', tJ != null ? tJ : r.liq.socio);
+  tarjeta('cRaul', 'tRaul', 'socio2', 'RAÚL', tR != null ? tR : r.liq.socio);
+  var arr = function(q, v){ return v ? '<div class="fila"><span>' + q + ': saldo de meses anteriores<small style="display:block;color:#6b7a74;font-size:12px">' + (v < 0 ? 'Recibió de más: se le descuenta' : 'Se le quedó debiendo: se le suma') + '</small></span><b class="' + (v < 0 ? 'neg' : 'pos') + '">' + (v < 0 ? '-' : '+') + fmt(Math.abs(v)) + '</b></div>' : ''; };
+  $('liqArr').innerHTML = arr('Jems', Math.round(r.liq.arrJems || 0)) + arr('Raúl', Math.round(r.liq.arrRaul || 0));
 
   $('gVentas').textContent = fmt(r.ventas);
   $('gMerc').textContent = '-' + fmt(r.mercancia);
@@ -946,25 +951,27 @@ function pintarPagos(r){
   $('liqAnt').textContent = ant.length ? 'ℹ️ Este mes, ' + ant.join(' y ') + ' fue pago de un mes anterior: no se cuenta como adelanto.' : '';
   if (r.mesActual) { $('liqPago').innerHTML = ''; return; }
   function est(quien, recibe, pagado){
-    var debe = Math.max(0, Math.round(recibe)), falta = debe - Math.round(pagado), e;
-    if (recibe < 0 && !pagado) e = '<span class="est na">Recibió ' + fmt(-recibe) + ' de más</span>';
-    else if (!debe && !pagado) e = '<span class="est na">No se le debe</span>';
-    else if (falta > 0) e = '<span class="est fa">Falta ' + fmt(falta) + '</span>';
-    else if (falta === 0) e = '<span class="est ok">✅ Pagado completo</span>';
-    else e = '<span class="est fa">Se le pagó ' + fmt(-falta) + ' de más</span>';
-    return '<div class="pgs"><div><b>' + quien + '</b><small>Le toca ' + fmt(debe) + ' · pagado ' + fmt(pagado) + '</small></div>' + e + '</div>';
+    recibe = Math.round(recibe); pagado = Math.round(pagado);
+    var saldo = recibe - pagado, e;
+    if (saldo > 0) e = '<span class="est fa">Falta ' + fmt(saldo) + '</span>';
+    else if (saldo < 0) e = '<span class="est na">Recibió ' + fmt(-saldo) + ' de más</span>';
+    else if (!recibe && !pagado) e = '<span class="est na">No se le debe</span>';
+    else e = '<span class="est ok">✅ Al día</span>';
+    return '<div class="pgs"><div><b>' + quien + '</b><small>' + (recibe < 0 ? 'Recibió de más ' + fmt(-recibe) : 'Le toca ' + fmt(recibe)) + ' · ' +
+      (pagado < 0 ? 'devolvió ' + fmt(-pagado) : 'pagado ' + fmt(pagado)) + '</small></div>' + e + '</div>';
   }
-  var h = '<div class="pg"><h3>💸 Pago a los socios</h3>' + est('🙋 Raúl', L.raulRecibe, L.pagadoRaul || 0) + est('👜 Jems', L.jemsRecibe, L.pagadoJems || 0);
+  var h = '<div class="pg"><h3>💸 Pago a los socios</h3>' + est('🙋 Raúl', L.raulTotal != null ? L.raulTotal : L.raulRecibe, L.pagadoRaul || 0) + est('👜 Jems', L.jemsTotal != null ? L.jemsTotal : L.jemsRecibe, L.pagadoJems || 0) + '<div class="sub" style="margin-top:6px">Lo que no se pague, o lo que alguien reciba de más, pasa solo al mes siguiente.</div>';
   (L.pagos || []).forEach(function(p){
     var f = p.fecha.split('-');
-    h += '<div class="pgl"><span>' + (+f[2]) + '/' + (+f[1]) + ' · ' + esc(p.socio) + ' · <b>' + fmt(p.v) + '</b> · ' + (p.origen === 'Caja' ? '💵 de la caja' : '🏦 otro') + (p.nota ? ' · ' + esc(p.nota) : '') + '</span>' +
+    h += '<div class="pgl"><span>' + (+f[2]) + '/' + (+f[1]) + ' · ' + esc(p.socio) + (p.v < 0 ? ' devolvió' : '') + ' · <b>' + fmt(Math.abs(p.v)) + '</b> · ' + (p.origen === 'Caja' ? (p.v < 0 ? '💵 a la caja' : '💵 de la caja') : '🏦 otro') + (p.nota ? ' · ' + esc(p.nota) : '') + '</span>' +
       (dueno ? '<button type="button" data-f="' + p.fila + '">Quitar</button>' : '') + '</div>';
   });
-  h += '<button type="button" class="bpg" id="bPg">💸 Registrar pago</button><div class="pgf" id="pgF" hidden>' +
+  h += '<button type="button" class="bpg" id="bPg">💸 Registrar pago o devolución</button><div class="pgf" id="pgF" hidden>' +
+    '<div class="seg" id="pgT"><button type="button" data-v="pago" class="on">💸 Pago al socio</button><button type="button" data-v="devolucion">↩️ Devolución</button></div>' +
     '<div class="seg" id="pgS"><button type="button" data-v="Raúl" class="on">🙋 Raúl</button><button type="button" data-v="Jems">👜 Jems</button></div>' +
     '<input id="pgV" inputmode="numeric" placeholder="¿Cuánto se pagó?">' +
     '<input id="pgD" type="date">' +
-    '<div class="seg" id="pgO"><button type="button" data-v="Caja" class="on">💵 De la caja</button><button type="button" data-v="Otro">🏦 Transferencia u otro</button></div>' +
+    '<div class="seg" id="pgO"><button type="button" data-v="Caja" class="on" id="pgOC">💵 De la caja</button><button type="button" data-v="Otro">🏦 Transferencia u otro</button></div>' +
     '<div class="sub" id="pgAyuda"></div>' +
     '<input id="pgN" placeholder="Nota (opcional)">' +
     '<button type="button" class="bpg" id="pgG" style="background:var(--verde);color:#fff">Guardar pago</button><div class="sub" id="pgMsg" style="text-align:center"></div></div></div>';
@@ -974,20 +981,25 @@ function pintarPagos(r){
   $('pgD').min = r.mes + '-01';
   function sel(id){ var b = $(id).querySelector('.on'); return b ? b.getAttribute('data-v') : ''; }
   function sugerir(){
-    var s = sel('pgS'), falta = s === 'Raúl' ? L.raulRecibe - (L.pagadoRaul || 0) : L.jemsRecibe - (L.pagadoJems || 0);
-    $('pgV').value = falta > 0 ? sep(falta) : '';
-    $('pgAyuda').textContent = sel('pgO') === 'Caja' ? 'Anótelo también en el cuadre de ese día como "' + s + ' sacó", como siempre. La app ya sabe que es el pago de ' + r.titulo + ' y no un adelanto.' : 'No toca la caja: solo queda anotado que se pagó.';
+    var s = sel('pgS'), falta = s === 'Raúl' ? (L.raulTotal != null ? L.raulTotal : L.raulRecibe) - (L.pagadoRaul || 0) : (L.jemsTotal != null ? L.jemsTotal : L.jemsRecibe) - (L.pagadoJems || 0);
+    var dev = sel('pgT') === 'devolucion', caja = sel('pgO') === 'Caja';
+    $('pgV').value = dev ? (falta < 0 ? sep(-falta) : '') : (falta > 0 ? sep(falta) : '');
+    $('pgOC').textContent = dev ? '💵 A la caja' : '💵 De la caja';
+    $('pgG').textContent = dev ? 'Guardar devolución' : 'Guardar pago';
+    $('pgAyuda').textContent = dev
+      ? (caja ? 'Meta la plata en la caja y NO la anote en el cuadre: la app la descuenta sola de la venta de ese día, para que no cuente como venta.' : 'Por ejemplo, si se la entregó al otro socio o pagó algo de la tienda con esa plata. No toca la caja.')
+      : (caja ? 'Anótelo también en el cuadre de ese día como "' + s + ' sacó", como siempre. La app ya sabe que es el pago de ' + r.titulo + ' y no un adelanto.' : 'No toca la caja: solo queda anotado que se pagó.');
   }
-  ['pgS', 'pgO'].forEach(function(id){ $(id).querySelectorAll('button').forEach(function(b){ b.onclick = function(){ $(id).querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); sugerir(); }; }); });
+  ['pgT', 'pgS', 'pgO'].forEach(function(id){ $(id).querySelectorAll('button').forEach(function(b){ b.onclick = function(){ $(id).querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); sugerir(); }; }); });
   $('pgV').oninput = function(){ var d = this.value.replace(/\D/g, ''); this.value = d ? sep(+d) : ''; };
   $('bPg').onclick = function(){ $('pgF').hidden = !$('pgF').hidden; this.hidden = true; sugerir(); };
   $('pgG').onclick = function(){
     var b = this, v = +$('pgV').value.replace(/\D/g, '');
-    if (!v) { $('pgMsg').textContent = 'Escriba cuánto se pagó.'; return; }
-    b.disabled = true; b.textContent = 'Guardando...';
+    if (!v) { $('pgMsg').textContent = 'Escriba el valor.'; return; }
+    var txt = b.textContent; b.disabled = true; b.textContent = 'Guardando...';
     srv().withSuccessHandler(function(x){ pintar(x); })
-      .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Guardar pago'; $('pgMsg').textContent = 'No se pudo: ' + e.message; })
-      .pagoSocio({ mes: r.mes, socio: sel('pgS'), v: v, fecha: $('pgD').value, origen: sel('pgO'), nota: $('pgN').value.trim() });
+      .withFailureHandler(function(e){ b.disabled = false; b.textContent = txt; $('pgMsg').textContent = 'No se pudo: ' + e.message; })
+      .pagoSocio({ mes: r.mes, tipo: sel('pgT'), socio: sel('pgS'), v: v, fecha: $('pgD').value, origen: sel('pgO'), nota: $('pgN').value.trim() });
   };
   $('liqPago').querySelectorAll('.pgl button').forEach(function(b){
     b.onclick = function(){

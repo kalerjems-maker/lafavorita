@@ -519,7 +519,7 @@ function pedirClave(fn, aviso){
   <button type="button" class="bcierre" id="bCierre" onclick="abrirCierre()">Cuadre: cerrar caja del día<small id="bCierreSub">Al final del día, contar la plata</small></button>
 
   <a class="salir" href="./" target="_top" onclick="salir()">🔒 Salir / cambiar de clave</a>
-  <div class="version">Versión 2-dic-2026 pago a socios</div>
+  <div class="version">Versión 2-dic-2026 devoluciones socios</div>
 </div>
 
 <!-- ============ SALIÓ PLATA ============ -->
@@ -863,7 +863,7 @@ function abrirCierre(){
 }
 function calcCierre(){
   var c = D.cierre, efeTxt = $('cEfe').value;
-  var venta = num(efeTxt) + c.compraCaja + c.gastoCaja + num($('cCompra').value) + num($('cGasto').value) + num($('cJems').value) + num($('cRaul').value) - c.base + c.qr;
+  var venta = num(efeTxt) + c.compraCaja + c.gastoCaja + num($('cCompra').value) + num($('cGasto').value) + num($('cJems').value) + num($('cRaul').value) - c.base + c.qr - (c.devol || 0);
   $('cGuardar').disabled = !efeTxt;
   $('cVenta').textContent = efeTxt ? fmt(venta) : 'Falta la plata contada';
   $('cMeta').textContent = !efeTxt ? 'Se calcula sola al escribir la plata de la caja'

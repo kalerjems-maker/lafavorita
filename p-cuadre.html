@@ -444,7 +444,7 @@ var PAGINA = 'cuadre';
 var WHATSAPP = '';
 
 var CAMPOS = ['efectivo','retiro','raul','xCompra','xGasto'];
-var base = 0, transf = 0, pagos = 0, compra = 0, gastos = 0;
+var base = 0, transf = 0, pagos = 0, compra = 0, gastos = 0, devol = 0;
 function $(id){ return document.getElementById(id); }
 function num(x){ return typeof x === 'number' ? x : (Number(String(x || '').replace(/\D/g, '')) || 0); }
 function sep(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -483,7 +483,7 @@ function calc(){
   if ($('efectivo').value === '') { $('venta').textContent = 'Falta la plata contada'; return; }
   var v = {};
   CAMPOS.forEach(function(c){ v[c] = num($(c).value); });
-  $('venta').textContent = fmt(v.efectivo + compra + gastos + v.xCompra + v.xGasto + v.retiro + v.raul - base + transf);
+  $('venta').textContent = fmt(v.efectivo + compra + gastos + v.xCompra + v.xGasto + v.retiro + v.raul - base + transf - devol);
 }
 
 CAMPOS.forEach(function(c){
@@ -493,14 +493,15 @@ CAMPOS.forEach(function(c){
 });
 
 function pintar(r){
-  base = num(r.base); transf = num(r.transf); pagos = num(r.pagos); compra = num(r.compra); gastos = num(r.gastos);
+  devol = num(r.devol); base = num(r.base); transf = num(r.transf); pagos = num(r.pagos); compra = num(r.compra); gastos = num(r.gastos);
   $('info').innerHTML = (r.existe || r.base != null)
     ? (r.existe ? '' : '<b>Día nuevo:</b> se agrega a la hoja al guardar.<br>') + 'Base (plata de ayer): <b>' + fmt(base) + '</b><br>' +
       'Compras pagadas de la caja: <b class="cc">' + fmt(compra) + '</b><br>' +
       'Facturas y gastos de la caja: <b class="cg">' + fmt(gastos) + '</b><br>' +
       'Transferencias QR del día: <b>' + fmt(transf) + '</b><br>' +
       'Abonos de clientes del día: <b>' + fmt(pagos) + '</b> (ya van en la venta)<br>' +
-      'Deudas nuevas del día: <b>' + fmt(num(r.fiado)) + '</b> (no entran en la venta)'
+      'Deudas nuevas del día: <b>' + fmt(num(r.fiado)) + '</b> (no entran en la venta)' +
+      (devol ? '<br>Plata que un socio devolvió a la caja: <b>' + fmt(devol) + '</b> (no es venta, se descuenta sola)' : '')
     : 'Esta fecha no está en la hoja. Se agrega al guardar.';
   if (r.existe && typeof r.venta === 'number' && r.efectivo !== '' && r.efectivo != null) {
     $('info').innerHTML += '<div class="guardado">✅ <b>Este día ya está guardado</b><br>' +
