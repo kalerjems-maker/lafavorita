@@ -122,6 +122,11 @@
   .dia .t .v{font-size:22px;font-weight:800;color:var(--verde2);font-variant-numeric:tabular-nums;white-space:nowrap}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chips span{background:#eef6f2;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+  .res2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .res2 div{background:#FBF5E6;border-radius:12px;padding:8px 10px;min-width:0}
+  .res2 small{display:block;font-size:11px;font-weight:700;color:#7a5d12;letter-spacing:.3px}
+  .res2 b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chips .sa{background:#FBF5E6;color:#7a5d12}
   .chips .m{background:var(--oro-s);color:#7a5d12}
   .det{margin-top:10px;border-top:1px solid var(--linea);padding-top:6px}
   .det .f{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
@@ -406,6 +411,10 @@ function pedirClave(fn, aviso){
         <div><small>GASTOS</small><b class="cg" id="tGastos">$0</b></div>
         <div><small id="tQuedaL">QUEDA</small><b id="tQueda">$0</b></div>
       </div>
+      <div class="res2">
+        <div><small>👜 JEMS SACÓ</small><b id="tJems">$0</b></div>
+        <div><small>🙋 RAÚL SACÓ</small><b id="tRaul">$0</b></div>
+      </div>
     </div>
     <input class="buscar" id="buscar" type="search" placeholder="🔎 Buscar día: 15, lunes, sábado..." autocomplete="off">
     <div id="lista" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -453,6 +462,8 @@ function pintar(r){
   $('tProm').hidden = !r.dias.length; contar('tPromV', r.promedio);
   $('tCompras').textContent = fmt(r.compras);
   $('tGastos').textContent = fmt(r.gastos);
+  var sj = 0, sr = 0; r.dias.forEach(function(x){ sj += x.jems || 0; sr += x.raul || 0; });
+  $('tJems').textContent = fmt(sj); $('tRaul').textContent = fmt(sr);
   $('tQueda').textContent = fmt(r.utilidad); $('tQueda').className = r.utilidad < 0 ? 'neg' : 'pos';
   $('tQuedaL').textContent = 'QUEDA' + (r.ventas ? ' ' + Math.round(r.pct * 100) + '%' : '');
   lista();
@@ -469,7 +480,7 @@ function lista(){
     var p = x.f.split('-'), abierto = ABIERTO === x.f, meta = D.metaDia > 0 && x.venta >= D.metaDia;
     var h = '<div class="dia" data-f="' + x.f + '"><div class="t"><b>' + x.dia + ' ' + (+p[2]) + '<small>de ' + MESES[+p[1] - 1] + '</small></b><span class="v cv">' + fmt(x.venta) + '</span></div>' +
       '<div class="chips">' + (x.hist ? '<span>📜 App anterior</span>' : '<span>💵 ' + fmt(x.efectivo) + '</span>') + (x.qr ? '<span>📲 QR ' + fmt(x.qr) + '</span>' : '') +
-      (x.compra ? '<span class="cc">🛒 ' + fmt(x.compra) + '</span>' : '') + (meta ? '<span class="m">🎯 Meta</span>' : '') + '</div>';
+      (x.compra ? '<span class="cc">🛒 ' + fmt(x.compra) + '</span>' : '') + (x.jems ? '<span class="sa">👜 Jems sacó ' + fmt(x.jems) + '</span>' : '') + (x.raul ? '<span class="sa">🙋 Raúl sacó ' + fmt(x.raul) + '</span>' : '') + (meta ? '<span class="m">🎯 Meta</span>' : '') + '</div>';
     if (abierto) {
       var f = function(a, b, c){ return '<div class="f"><span>' + a + '</span><b' + (c ? ' class="' + c + '"' : '') + '>' + b + '</b></div>'; };
       if (x.hist) h += '<div class="det">' + f('🛒 Compras', '−' + fmt(x.compra), 'cc') + f('🧾 Gastos', '−' + fmt(x.gasto), 'cg') +

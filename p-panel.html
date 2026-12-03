@@ -163,6 +163,28 @@
   .qrmes b{font-size:22px;color:#0b6b52;font-variant-numeric:tabular-nums}
   .qrmes small{color:#6b7a74}
   .liq{border:2px solid var(--oro);background:linear-gradient(180deg,#fffdf7,#fff)}
+  .lver{cursor:pointer}.lver small{color:#7a5d12;font-weight:700;font-size:12px;margin-left:4px}
+  .ldet{background:#FBF5E6;border-radius:10px;padding:2px 10px;margin:-2px 0 4px}
+  .ldet .fila{padding:6px 0;font-size:13px;border-bottom:1px dashed #ead9a9}.ldet .fila:last-child{border-bottom:0}
+  .ldet .fila small{color:#6b7a74;margin-right:6px}
+  .gm{padding:9px 0;border-bottom:1px solid var(--linea)}.gm:last-child{border-bottom:0}
+  .gm .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .gm .t b{font-size:15px}.gm .t b small{font-weight:600;color:#7a5d12;font-size:11px;margin-left:6px}
+  .gm .t span{font-weight:800;font-size:17px;color:#16594a;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gm .r{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#6b7a74;font-variant-numeric:tabular-nums;margin-top:2px;flex-wrap:wrap}
+  .pg{margin-top:14px;border-top:2px dashed #ead9a9;padding-top:10px}
+  .pg h3{margin:0 0 6px;font-size:16px}
+  .pgs{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--linea);font-size:14px}
+  .pgs small{display:block;color:#6b7a74;font-size:12px}
+  .est{border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+  .est.ok{background:#E3F4EC;color:#14774E}.est.fa{background:#FCE8E6;color:#B3261E}.est.na{background:#eef2ef;color:#6b7a74}
+  .pgl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin-top:6px;background:#FBF5E6;border-radius:10px;font-size:13px}
+  .pgl button{border:0;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;color:#B3261E;cursor:pointer}
+  .bpg{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;background:#C9A54B;color:#0F3D33;cursor:pointer}
+  .pgf{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .pgf input{width:100%;box-sizing:border-box;font-size:17px;padding:11px 12px;border:2px solid var(--linea);border-radius:12px;background:#fff;color:inherit}
+  .seg{display:flex;gap:6px}.seg button{flex:1;border:2px solid var(--linea);background:#fff;border-radius:10px;padding:10px 6px;font-size:15px;font-weight:700;cursor:pointer;color:inherit}
+  .seg button.on{background:var(--verde);border-color:var(--verde);color:#fff}
   .liq h2,.carta h2{margin:0 0 8px;font-size:18px}
   .socios{display:flex;gap:10px;margin-top:12px}
   .socio{flex:1;background:var(--verde);color:#fff;border-radius:14px;padding:12px;text-align:center}
@@ -485,6 +507,33 @@ function pedirClave(fn, aviso){
       <div class="sub" id="prom" style="margin-top:4px"></div>
     </div>
 
+    <div class="carta liq">
+      <div class="etq" style="color:#7a5d12">Liquidación del mes</div>
+      <h2 style="margin-top:4px">Lo que se reparten los socios</h2>
+      <div class="fila"><span>Vendido en el mes</span><b class="cv" id="liqVentas">$0</b></div>
+      <div class="fila"><span id="liqPctTxt">15% de las ventas</span><b id="liqBase">$0</b></div>
+      <div class="fila lver" id="liqGRow"><span>Menos gastos de la tienda <small id="liqGVer">ver ▾</small></span><b class="neg" id="liqGastos">$0</b></div>
+      <div class="ldet" id="liqGDet" hidden></div>
+      <div class="fila"><span><b>A repartir</b></span><b id="liqNeto">$0</b></div>
+      <div class="fila"><span>A cada uno (50%)</span><b id="liqCada">$0</b></div>
+      <div class="fila"><span>Jems ya tomó (QR + efectivo)</span><b class="neg" id="liqJems">$0</b></div>
+      <div class="ldet" id="liqJDet"></div>
+      <div class="fila"><span>Raúl ya sacó de la caja</span><b class="neg" id="liqRaul">$0</b></div>
+      <div class="socios">
+        <div class="socio" id="cJems"><small id="tJems">JEMS RECIBE</small><div id="socio1">$0</div></div>
+        <div class="socio" id="cRaul"><small id="tRaul">RAÚL RECIBE</small><div id="socio2">$0</div></div>
+      </div>
+      <div class="sub" id="liqAnt" hidden style="margin-top:8px"></div>
+      <div id="liqPago"></div>
+    </div>
+
+    <div class="carta">
+      <h2>💰 Lo que nos ganamos mes a mes</h2>
+      <div class="sub" id="ganNota" style="margin-bottom:4px"></div>
+      <div class="soc3" id="ganTot"></div>
+      <div id="ganMeses"></div>
+    </div>
+
     <div class="carta" id="vsCarta" hidden>
       <h2 id="vsTit">🗓️ Este mes vs mes pasado</h2>
       <div class="vs" id="vs"></div>
@@ -536,21 +585,6 @@ function pedirClave(fn, aviso){
       <h2>Venta día por día</h2>
       <div id="grafico"></div>
       <div class="sub" id="mejorpeor" style="margin-top:6px"></div>
-    </div>
-
-    <div class="carta liq">
-      <div class="etq" style="color:#7a5d12">Liquidación del mes</div>
-      <h2 style="margin-top:4px">Lo que se reparten los socios</h2>
-      <div class="fila"><span id="liqPctTxt">15% de las ventas</span><b id="liqBase">$0</b></div>
-      <div class="fila"><span>Menos gastos de la tienda</span><b class="neg" id="liqGastos">$0</b></div>
-      <div class="fila"><span><b>A repartir</b></span><b id="liqNeto">$0</b></div>
-      <div class="fila"><span>A cada uno (50%)</span><b id="liqCada">$0</b></div>
-      <div class="fila"><span>Jems ya tomó (QR + efectivo)</span><b class="neg" id="liqJems">$0</b></div>
-      <div class="fila"><span>Raúl ya sacó de la caja</span><b class="neg" id="liqRaul">$0</b></div>
-      <div class="socios">
-        <div class="socio" id="cJems"><small id="tJems">JEMS RECIBE</small><div id="socio1">$0</div></div>
-        <div class="socio" id="cRaul"><small id="tRaul">RAÚL RECIBE</small><div id="socio2">$0</div></div>
-      </div>
     </div>
 
     <div class="carta inv" id="invCarta" hidden>
@@ -732,6 +766,14 @@ function pintar(r){
   $('liqPctTxt').textContent = Math.round(r.liq.pct * 100) + '% de las ventas';
   $('liqBase').textContent = fmt(r.liq.base);
   $('liqGastos').textContent = '-' + fmt(r.liq.gastos);
+  $('liqVentas').textContent = fmt(r.ventas);
+  var gl = r.gastosLista || [];
+  $('liqGDet').innerHTML = gl.length
+    ? gl.map(function(g){ return '<div class="fila"><span><small>' + g.d + '</small>' + esc(g.c) + '</span><b class="neg">' + fmt(g.v) + '</b></div>'; }).join('')
+    : '<div class="vacio">Sin gastos de la tienda este mes</div>';
+  $('liqGRow').onclick = function(){ var d = $('liqGDet'); d.hidden = !d.hidden; $('liqGVer').textContent = d.hidden ? 'ver ▾' : 'ocultar ▴'; };
+  $('liqJDet').innerHTML = '<div class="fila"><span>📲 QR</span><b>' + fmt(r.qr || 0) + '</b></div><div class="fila"><span>💵 Efectivo</span><b>' + fmt((r.retiros || 0) - (r.liq.pagoAntJems || 0)) + '</b></div>';
+  pintarPagos(r);
   $('liqNeto').textContent = fmt(r.liq.neto);
   $('liqCada').textContent = fmt(r.liq.socio);
   $('liqRaul').textContent = '-' + fmt(r.liq.raulSaco || 0);
@@ -779,6 +821,7 @@ function pintar(r){
       '<div class="v"><b>' + (x.raul ? fmt(x.raul) : '—') + '</b></div></div>';
   }).join('') : '<div class="sub">Todavía no hay movimientos este mes</div>';
   ANIOS = r.anios || []; pintarAnio(ANIO_SEL);
+  pintarGanancia(r);
   // Efectivo vs QR: de la venta de los días cerrados, cuánto entró por QR y cuánto en efectivo
   var mm = (r.meses || []).filter(function(x){ return x.v > 0; }), act = (r.meses || [])[(r.meses || []).length - 1] || { v: 0, qr: 0 };
   var efe = Math.max(0, act.v - act.qr), pq = act.v ? Math.round(act.qr / act.v * 100) : 0;
@@ -895,6 +938,80 @@ function pintarVs(r){
 }
 
 // ---------- Mes a mes: ventas vs compras ----------
+function pintarPagos(r){
+  var L = r.liq, ant = [], dueno = ROL && ROL.rol === 'dueno';
+  if (L.pagoAntRaul) ant.push(fmt(L.pagoAntRaul) + ' de lo que sacó Raúl');
+  if (L.pagoAntJems) ant.push(fmt(L.pagoAntJems) + ' de lo que sacó Jems');
+  $('liqAnt').hidden = !ant.length;
+  $('liqAnt').textContent = ant.length ? 'ℹ️ Este mes, ' + ant.join(' y ') + ' fue pago de un mes anterior: no se cuenta como adelanto.' : '';
+  if (r.mesActual) { $('liqPago').innerHTML = ''; return; }
+  function est(quien, recibe, pagado){
+    var debe = Math.max(0, Math.round(recibe)), falta = debe - Math.round(pagado), e;
+    if (recibe < 0 && !pagado) e = '<span class="est na">Recibió ' + fmt(-recibe) + ' de más</span>';
+    else if (!debe && !pagado) e = '<span class="est na">No se le debe</span>';
+    else if (falta > 0) e = '<span class="est fa">Falta ' + fmt(falta) + '</span>';
+    else if (falta === 0) e = '<span class="est ok">✅ Pagado completo</span>';
+    else e = '<span class="est fa">Se le pagó ' + fmt(-falta) + ' de más</span>';
+    return '<div class="pgs"><div><b>' + quien + '</b><small>Le toca ' + fmt(debe) + ' · pagado ' + fmt(pagado) + '</small></div>' + e + '</div>';
+  }
+  var h = '<div class="pg"><h3>💸 Pago a los socios</h3>' + est('🙋 Raúl', L.raulRecibe, L.pagadoRaul || 0) + est('👜 Jems', L.jemsRecibe, L.pagadoJems || 0);
+  (L.pagos || []).forEach(function(p){
+    var f = p.fecha.split('-');
+    h += '<div class="pgl"><span>' + (+f[2]) + '/' + (+f[1]) + ' · ' + esc(p.socio) + ' · <b>' + fmt(p.v) + '</b> · ' + (p.origen === 'Caja' ? '💵 de la caja' : '🏦 otro') + (p.nota ? ' · ' + esc(p.nota) : '') + '</span>' +
+      (dueno ? '<button type="button" data-f="' + p.fila + '">Quitar</button>' : '') + '</div>';
+  });
+  h += '<button type="button" class="bpg" id="bPg">💸 Registrar pago</button><div class="pgf" id="pgF" hidden>' +
+    '<div class="seg" id="pgS"><button type="button" data-v="Raúl" class="on">🙋 Raúl</button><button type="button" data-v="Jems">👜 Jems</button></div>' +
+    '<input id="pgV" inputmode="numeric" placeholder="¿Cuánto se pagó?">' +
+    '<input id="pgD" type="date">' +
+    '<div class="seg" id="pgO"><button type="button" data-v="Caja" class="on">💵 De la caja</button><button type="button" data-v="Otro">🏦 Transferencia u otro</button></div>' +
+    '<div class="sub" id="pgAyuda"></div>' +
+    '<input id="pgN" placeholder="Nota (opcional)">' +
+    '<button type="button" class="bpg" id="pgG" style="background:var(--verde);color:#fff">Guardar pago</button><div class="sub" id="pgMsg" style="text-align:center"></div></div></div>';
+  $('liqPago').innerHTML = h;
+  var hoyS = new Date(), pad = function(n){ return String(n).padStart(2, '0'); };
+  $('pgD').value = hoyS.getFullYear() + '-' + pad(hoyS.getMonth() + 1) + '-' + pad(hoyS.getDate());
+  $('pgD').min = r.mes + '-01';
+  function sel(id){ var b = $(id).querySelector('.on'); return b ? b.getAttribute('data-v') : ''; }
+  function sugerir(){
+    var s = sel('pgS'), falta = s === 'Raúl' ? L.raulRecibe - (L.pagadoRaul || 0) : L.jemsRecibe - (L.pagadoJems || 0);
+    $('pgV').value = falta > 0 ? sep(falta) : '';
+    $('pgAyuda').textContent = sel('pgO') === 'Caja' ? 'Anótelo también en el cuadre de ese día como "' + s + ' sacó", como siempre. La app ya sabe que es el pago de ' + r.titulo + ' y no un adelanto.' : 'No toca la caja: solo queda anotado que se pagó.';
+  }
+  ['pgS', 'pgO'].forEach(function(id){ $(id).querySelectorAll('button').forEach(function(b){ b.onclick = function(){ $(id).querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); sugerir(); }; }); });
+  $('pgV').oninput = function(){ var d = this.value.replace(/\D/g, ''); this.value = d ? sep(+d) : ''; };
+  $('bPg').onclick = function(){ $('pgF').hidden = !$('pgF').hidden; this.hidden = true; sugerir(); };
+  $('pgG').onclick = function(){
+    var b = this, v = +$('pgV').value.replace(/\D/g, '');
+    if (!v) { $('pgMsg').textContent = 'Escriba cuánto se pagó.'; return; }
+    b.disabled = true; b.textContent = 'Guardando...';
+    srv().withSuccessHandler(function(x){ pintar(x); })
+      .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Guardar pago'; $('pgMsg').textContent = 'No se pudo: ' + e.message; })
+      .pagoSocio({ mes: r.mes, socio: sel('pgS'), v: v, fecha: $('pgD').value, origen: sel('pgO'), nota: $('pgN').value.trim() });
+  };
+  $('liqPago').querySelectorAll('.pgl button').forEach(function(b){
+    b.onclick = function(){
+      if (!b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = '¿Seguro?'; return; }
+      b.disabled = true;
+      srv().withSuccessHandler(function(x){ pintar(x); }).withFailureHandler(function(e){ b.disabled = false; b.removeAttribute('data-ok'); b.textContent = 'No se pudo'; b.title = e.message; })
+        .pagoSocio({ mes: r.mes, borrar: +b.getAttribute('data-f') });
+    };
+  });
+}
+function pintarGanancia(r){
+  var pct = r.liq ? r.liq.pct : .15, A = r.anios || [], ms = [];
+  A.slice().reverse().forEach(function(a){ a.meses.forEach(function(x){ if (x.ventas) ms.push(x); }); });
+  ms = ms.filter(function(x){ return x.m <= ACTUAL; }).reverse().slice(0, 12);
+  $('ganNota').textContent = Math.round(pct * 100) + '% de lo vendido, menos los gastos de la tienda.';
+  var anio = A[0] ? A[0].anio : '', tA = 0, tC = 0;
+  ms.forEach(function(x){ if (x.m.slice(0, 4) == anio) { tA += x.ventas * pct - x.gastos; } });
+  $('ganTot').innerHTML = '<div><small>GANADO ' + anio + '</small><b class="pos">' + fmt(tA) + '</b></div><div><small>A CADA UNO</small><b class="pos">' + fmt(tA / 2) + '</b></div>';
+  $('ganMeses').innerHTML = ms.length ? ms.map(function(x){
+    var rep = x.ventas * pct - x.gastos, y = x.m.slice(0, 4);
+    return '<div class="gm"><div class="t"><b>' + x.t + ' ' + y + (x.m === ACTUAL ? '<small>VA EN CURSO</small>' : '') + '</b><span class="' + (rep < 0 ? 'neg' : '') + '">' + fmt(rep) + '</span></div>' +
+      '<div class="r"><span>Vendido ' + fmt(x.ventas) + ' · Gastos ' + fmt(x.gastos) + '</span><span>Cada uno <b>' + fmt(rep / 2) + '</b></span></div></div>';
+  }).join('') : '<div class="vacio">Todavía no hay meses con ventas</div>';
+}
 var ANIOS = [], ANIO_SEL = 0;
 function pintarAnio(i){
   ANIO_SEL = i; var A = ANIOS[i]; if (!A) return;
